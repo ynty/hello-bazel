@@ -1,0 +1,6 @@
+[package]
+name = "hello_rust_simple"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
