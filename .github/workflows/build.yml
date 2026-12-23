@@ -19,7 +19,7 @@ jobs:
         os:
           - ubuntu-26.04
           - ubuntu-26.04-arm
-          # - windows-latest
+          - windows-latest
           - macos-latest
         # build_type: [Release]
         # c_compiler: [gcc, clang, cl]
