@@ -19,10 +19,10 @@ jobs:
         os:
           - ubuntu-26.04
           - ubuntu-26.04-arm
-          # - windows-latest
-          - macos-latest
-        # build_type: [Release]
-        # c_compiler: [gcc, clang, cl]
+          - windows-latest
+          # - macos-latest
+        # build_type: [ Release ]
+        # c_compiler: [ gcc, clang, cl ]
         # include:
         #   - os: windows-latest
         #     c_compiler: cl
