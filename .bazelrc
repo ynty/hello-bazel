@@ -1,5 +1,9 @@
-common --cxxopt=-std=c++23
 common --experimental_isolated_extension_usages
+
+build --enable_platform_specific_config
+build:linux --cxxopt=-std=c++23
+build:macos --cxxopt=-std=c++23
+build:windows --cxxopt=/std:c++latest
 
 build:ci --announce_rc
 build:ci --show_timestamps
