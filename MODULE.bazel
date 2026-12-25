@@ -85,8 +85,8 @@ rust.repository_set(
 use_repo(rust, "rust_toolchains")
 
 register_toolchains(
-    "@default_rust_toolchains//...",
     "@rust_toolchains//:all",
+    "@default_rust_toolchains//...",
     "@llvm//toolchain:all",
 )
 
