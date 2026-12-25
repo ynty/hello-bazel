@@ -32,4 +32,15 @@ jobs:
           disk-cache: ${{ github.workflow }}
           # Share repository cache between workflows.
           repository-cache: false
-      - run: bazelisk build --config=ci //...
+      - if: runner.os == 'Windows'
+        run: |
+          bazelisk build --config=ci //basic/hello_cpp //basic/hello_cpp_new
+          bazelisk build --config=ci --config=windows-rust //basic/hello_rust //basic/hello_rust_simple
+        env:
+          BAZEL_MSVC_RUNTIME_VISUAL_STUDIO_EULA: 1
+          BAZEL_WINDOWS_SDK_EULA: 1
+      - if: runner.os != 'Windows'
+        run: bazelisk build --config=ci //...
+        env:
+          BAZEL_MSVC_RUNTIME_VISUAL_STUDIO_EULA: 1
+          BAZEL_WINDOWS_SDK_EULA: 1

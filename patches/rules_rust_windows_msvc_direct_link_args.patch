@@ -1,0 +1,54 @@
+diff --git a/rust/private/rustc.bzl b/rust/private/rustc.bzl
+--- a/rust/private/rustc.bzl
++++ b/rust/private/rustc.bzl
+@@ -3666 +3666,3 @@
+-        flavor_msvc = False):
++        flavor_msvc = False,
++        for_windows = False,
++        use_direct_driver = False):
+@@ -3673,0 +3676 @@
++        for_windows (bool, optional): Whether the target is Windows. Defaults to False.
+@@ -3675,0 +3679 @@
++        use_direct_driver (bool, optional): Whether linking uses a direct driver. Defaults to False.
+@@ -3718,0 +3723,3 @@
++        if for_windows and flavor_msvc and use_direct_driver and not artifact.basename.endswith(".lib"):
++            return ["-Clink-arg={}".format(artifact.path)]
++
+@@ -3767 +3774,9 @@
+-            ret.extend(portable_link_flags(lib, use_pic, ambiguous_libs, get_lib_name, flavor_msvc = flavor_msvc))
++            ret.extend(portable_link_flags(
++                lib,
++                use_pic,
++                ambiguous_libs,
++                get_lib_name,
++                for_windows = True,
++                flavor_msvc = flavor_msvc,
++                use_direct_driver = use_direct_driver,
++            ))
+@@ -4024,5 +4039,12 @@
+-                args.add_all(
+-                    runtime_libs,
+-                    map_each = get_lib_name,
+-                    format_each = static_runtime_link_format,
+-                )
++                if toolchain.target_os == "windows" and toolchain.target_abi == "msvc" and use_direct_link_driver:
++                    for runtime_lib in runtime_libs.to_list():
++                        if runtime_lib.basename.endswith(".lib"):
++                            args.add(get_lib_name(runtime_lib), format = static_runtime_link_format)
++                        else:
++                            args.add(runtime_lib.path, format = "--codegen=link-arg=%s")
++                else:
++                    args.add_all(
++                        runtime_libs,
++                        map_each = get_lib_name,
++                        format_each = static_runtime_link_format,
++                    )
++
+diff --git a/rust/private/repository_utils.bzl b/rust/private/repository_utils.bzl
+--- a/rust/private/repository_utils.bzl
++++ b/rust/private/repository_utils.bzl
+@@ -396 +396 @@
+-    rust_objcopy = {rust_objcopy_label},
++{linker_preference_attr}    rust_objcopy = {rust_objcopy_label},
+@@ -542,0 +543 @@
++        linker_preference_attr = '    linker_preference = "rust",\n' if target_triple.system == "windows" and target_triple.abi == "msvc" else "",

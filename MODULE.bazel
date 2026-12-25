@@ -1,17 +1,118 @@
 bazel_dep(name = "rules_cc", version = "0.2.30")
-bazel_dep(name = "rules_rust", version = "0.75.0")
+bazel_dep(name = "llvm", version = "0.8.28")
+bazel_dep(name = "rules_rs", version = "0.2.7")
+single_version_override(
+    module_name = "rules_rs",
+    patches = ["//patches:rules_rs_windows_ucrt_linker.patch"],
+    patch_strip = 1,
+    version = "0.2.7",
+)
+# bazel_dep(name = "rules_rust", version = "0.75.0")
+bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "protobuf", version = "37.0")
 
+toolchains = use_extension("@rules_rs//rs/toolchains:module_extension.bzl", "toolchains")
+toolchains.toolchain(
+    edition = "2024",
+    version = "1.100.1",
+)
+use_repo(toolchains, "default_rust_toolchains")
+
+rules_rust = use_extension("@rules_rs//rs:rules_rust.bzl", "rules_rust")
+rules_rust.patch(
+    patches = ["//patches:rules_rust_windows_msvc_direct_link_args.patch"],
+    strip = 1,
+)
+use_repo(rules_rust, "rules_rust")
+
+# Use an ABI-matched Rust compiler for Windows host tools and proc-macros.
+rust = use_extension(
+    "@rules_rs//rs:rules_rust_reexported_extensions.bzl",
+    "rust",
+)
+rust.toolchain(
+    edition = "2024",
+    versions = ["1.100.1"],
+)
+rust.repository_set(
+    name = "rust_windows_x86_64",
+    edition = "2024",
+    exec_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:windows",
+        "@llvm//constraints/windows/abi:msvc",
+        "@llvm//constraints/windows/crt:ucrt",
+    ],
+    exec_triple = "x86_64-pc-windows-msvc",
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:windows",
+        "@llvm//constraints/windows/abi:msvc",
+        "@llvm//constraints/windows/crt:ucrt",
+    ],
+    target_triple = "x86_64-pc-windows-msvc",
+    versions = ["1.100.1"],
+)
+rust.repository_set(
+    name = "rust_windows_x86_64_gnullvm",
+    edition = "2024",
+    exec_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:windows",
+        "@llvm//constraints/windows/abi:gnullvm",
+        "@llvm//constraints/windows/crt:msvcrt",
+    ],
+    exec_triple = "x86_64-pc-windows-gnullvm",
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:windows",
+        "@llvm//constraints/windows/abi:msvc",
+        "@llvm//constraints/windows/crt:ucrt",
+    ],
+    target_triple = "x86_64-pc-windows-msvc",
+    versions = ["1.100.1"],
+)
+rust.repository_set(
+    name = "rust_windows_x86_64_gnullvm",
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:windows",
+        "@llvm//constraints/windows/abi:gnullvm",
+        "@llvm//constraints/windows/crt:msvcrt",
+    ],
+    target_triple = "x86_64-pc-windows-gnullvm",
+)
+use_repo(rust, "rust_toolchains")
+
+register_toolchains(
+    "@rust_toolchains//:all",
+    "@default_rust_toolchains//...",
+    "@llvm//toolchain:all",
+)
+
 crate = use_extension(
-    "@rules_rust//crate_universe:extensions.bzl",
+    "@rules_rs//rs:extensions.bzl",
     "crate",
     isolate = True,
 )
 
 crate.from_cargo(
     name = "crates",
-    cargo_lockfile = "//:Cargo.lock",
-    manifests = ["//:Cargo.toml"],
+    cargo_lock = "//:Cargo.lock",
+    cargo_toml = "//:Cargo.toml",
+    # allow_git_cli = False,
+    incompatible_no_root_alias_targets = True,
+    incompatible_no_root_crate_data = True,
+    platform_triples = [
+        "aarch64-apple-darwin",
+        # "aarch64-pc-windows-msvc",
+        "aarch64-unknown-linux-gnu",
+        # "x86_64-apple-darwin",
+        # Host-side Rust tools use gnullvm; Windows targets use MSVC/UCRT.
+        "x86_64-pc-windows-gnullvm",
+        "x86_64-pc-windows-msvc",
+        "x86_64-unknown-linux-gnu",
+    ],
 )
 
 use_repo(crate, "crates")
