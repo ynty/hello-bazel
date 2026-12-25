@@ -1,12 +1,4 @@
 platform(
-    name = "local_windows_msvc",
-    parents = ["@platforms//host"],
-    constraint_values = [
-        "@llvm//constraints/windows/abi:msvc",
-    ],
-)
-
-platform(
     name = "windows_x86_64_gnu_msvcrt",
     parents = ["@llvm//platforms:windows_x86_64"],
     constraint_values = [
