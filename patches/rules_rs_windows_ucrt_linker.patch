@@ -12,7 +12,7 @@ diff --git a/rs/toolchains/declare_rustc_toolchains.bzl b/rs/toolchains/declare_
                  "@platforms//cpu:wasm64": lld_label,
                  "//conditions:default": None,
              }),
-@@ -189,5 +190,9 @@
+@@ -189,4 +190,8 @@
              linker_type = "direct",
 +            linker_preference = select({
 +                "@rules_rs//rs/platforms/config:x86_64-pc-windows-msvc": "rust",
