@@ -1,8 +1,8 @@
 platform(
-    name = "local_windows_gnullvm",
+    name = "windows_mingw_ucrt",
     parents = ["@platforms//host"],
     constraint_values = [
         "@llvm//constraints/windows/abi:gnullvm",
-        "@llvm//constraints/windows/crt:msvcrt",
+        "@llvm//constraints/windows/crt:ucrt",
     ],
 )
