@@ -1,3 +1,4 @@
 exports_files([
+    "rules_rust_windows_msvc_direct_link_args.patch",
     "rules_rs_windows_ucrt_linker.patch",
 ])
