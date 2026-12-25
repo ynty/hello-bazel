@@ -8,7 +8,7 @@ build --enable_platform_specific_config
 build:linux --cxxopt=-std=c++23
 build:macos --cxxopt=-std=c++23
 build:windows --cxxopt=/std:c++latest
-build:windows-rust --host_platform=//platforms:local_windows_gnullvm
+build:windows-rust --host_platform=//platforms:local_windows_msvc
 build:windows-rust --platforms=@llvm//platforms:windows_x86_64_msvc
 build:windows-rust --@rules_rust//rust/settings:experimental_use_allocator_libraries_with_mangled_symbols=False
 
