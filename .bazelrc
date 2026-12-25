@@ -1,6 +1,6 @@
 common --experimental_isolated_extension_usages
 
-common:windows --platforms=@llvm//platforms:windows_x86_64_msvc
+common:windows --platforms=//platforms:local_windows_msvc
 
 build --enable_platform_specific_config
 build:linux --cxxopt=-std=c++23
