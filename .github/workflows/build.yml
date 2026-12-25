@@ -35,3 +35,4 @@ jobs:
       - run: bazelisk build --config=ci //...
         env:
           BAZEL_MSVC_RUNTIME_VISUAL_STUDIO_EULA: 1
+          BAZEL_WINDOWS_SDK_EULA: 1
