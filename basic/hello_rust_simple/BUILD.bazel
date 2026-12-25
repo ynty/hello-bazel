@@ -1,14 +1,8 @@
-load("@crates//:defs.bzl", "all_crate_deps", "crate_edition")
-load("@rules_rust//rust:defs.bzl", "rust_binary")
+load("@crates//hello_rust_simple:data.bzl", "aliases", "all_crate_deps")
+load("@rules_rs//rs:rust_binary.bzl", "rust_binary")
 
 rust_binary(
     name = "hello_rust_simple",
     srcs = ["src/main.rs"],
-    edition = crate_edition(),
-    deps = all_crate_deps(
-        normal = True,
-    ),
-    proc_macro_deps = all_crate_deps(
-        proc_macro = True,
-    ),
+    deps = all_crate_deps(normal = True),
 )

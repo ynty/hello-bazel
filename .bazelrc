@@ -1,9 +1,14 @@
 common --experimental_isolated_extension_usages
 
+common --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
+
+common:windows --platforms=//platforms:windows_mingw_ucrt
+
 build --enable_platform_specific_config
 build:linux --cxxopt=-std=c++23
 build:macos --cxxopt=-std=c++23
-build:windows --cxxopt=/std:c++latest
+build:windows --cxxopt=-std=c++23
+build:windows-rust --host_platform=//platforms:windows_mingw_ucrt
 
 build:ci --announce_rc
 build:ci --show_timestamps
