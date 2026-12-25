@@ -43,3 +43,12 @@ diff --git a/rust/private/rustc.bzl b/rust/private/rustc.bzl
 +                        map_each = get_lib_name,
 +                        format_each = static_runtime_link_format,
 +                    )
++
+diff --git a/rust/private/repository_utils.bzl b/rust/private/repository_utils.bzl
+--- a/rust/private/repository_utils.bzl
++++ b/rust/private/repository_utils.bzl
+@@ -396 +396 @@
+-    rust_objcopy = {rust_objcopy_label},
++{linker_preference_attr}    rust_objcopy = {rust_objcopy_label},
+@@ -542,0 +543 @@
++        linker_preference_attr = '    linker_preference = "rust",\n' if target_triple.system == "windows" and target_triple.abi == "msvc" else "",
